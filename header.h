@@ -1,0 +1,104 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <string.h>
+
+// define a qtd de colunas no arquivo csv e os nomes de tais colunas em ordem
+#define L 4
+const char *lista[] = {"origem", "username", "email", "senha"};
+
+//define o tamanho máximo da senha mestra
+#define P 52
+
+// verifica se um dado arquivo existe, se sim retorna 0, se não retorna 1
+int ArqExist(char *arquivo){
+    printf("...verificando existência de arquivos essênciais...\n");
+    if (access(arquivo, F_OK) == 0) return 0;
+    else {
+        printf("ARQUIVO ESSÊNCIAL NÃO ENCONTRADO!\n");
+        return 1;
+    }
+}
+
+// Cria um arquivo de determinado nome
+int CriaArq(char *arquivo){
+    printf("...criando arquivos essênciais...\n");
+    FILE *file = fopen(arquivo, "w");
+    if (file == NULL) {
+        printf("ERRO CRITICO!\n");
+        return 1;
+    }
+    fclose(file);
+    return 0;
+}
+
+// valida o status do arquivo da senha mestra e do csv
+int ArqValid(char *arquivo){
+    printf("...validando integridade de arquivos essênciais...\n");
+    FILE *file = fopen(arquivo, "r");
+    //Strings onde armazenar as informações lidas dos arquivos a serem validados
+    //Valor da string de pass representa a quantia de caracteres que um input pode ter.
+    //Valor de CSV foi provisóriamente setado para 1000, mas idealmente teria a qtd exata de caracteres encontrados na primeira linha do csv
+    char pass[P];
+    int CSV = 1000;
+    char csv[CSV];
+
+    if (file == NULL) {
+        printf("ERRO CRITICO!\n");
+        return 1;
+    }
+    //Se o arquivo a ser validado for o da senha mestra, somente checa se há alguma coisa nele.
+    if (strcmp(arquivo, "pass.txt") == 0){
+        if(fgets(pass, P-2, file) == NULL){
+            fclose(file);
+            return 1;
+        }
+        else {
+            fclose(file);
+            return 0;
+        }
+    }
+    //Se o arquivo a ser validado for o csv, checa se os campos da primeira linha foram inseridos corretamente
+    else if (strcmp(arquivo, "pass.csv") == 0){
+        if(fgets(csv, CSV, file) == NULL){
+            fclose(file);
+            return 1;
+        }
+        char *coluna = strtok(csv, ",");
+        for (int i = 0; i < L; i++){
+            if (strcmp(coluna, lista[i]) != 0) return 1;
+            coluna = strtok(NULL, ",");
+        }
+        fclose(file);
+        return 0;
+    }
+    //Se o arquivo que foi aberto não corresponde aos dois arquivos que o programa trabalha...
+    else {
+        printf("ERRO CRITICO!\n");
+        fclose(file);
+        exit(1);
+    }
+}
+
+void ValidarArq(char *arquivo){
+    FILE *file = fopen(arquivo, "a+");
+    if (file == NULL) {
+        printf("ERRO CRITICO!\n");
+        exit(1);
+    }
+    if (strcmp(arquivo, "pass.txt") == 0){
+        char *pass = malloc(sizeof(char)*P);
+        if (pass == NULL){
+            printf("ERRO CRÍTICO!\n");
+            free(pass);
+            exit(1);
+        }
+        printf("INSIRA UMA SENHA MESTRA (max. 50 car.)\n");
+        if (fgets(pass, P, stdin) != NULL) {
+            pass[strcspn(pass, "\n")] = '\0';
+        }
+        //Adicionar lógica para o hash de pass ser gravado no arquivo aqui
+        free(pass);
+    }
+    //adicionar lógica para validar o csv aqui
+    fclose(arquivo);
+}
