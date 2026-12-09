@@ -79,30 +79,6 @@ int ArqValid(char *arquivo){
     }
 }
 
-void ValidarArq(char *arquivo){
-    FILE *file = fopen(arquivo, "a+");
-    if (file == NULL) {
-        printf("ERRO CRITICO!\n");
-        exit(1);
-    }
-    if (strcmp(arquivo, "pass.txt") == 0){
-        char *pass = malloc(sizeof(char)*P);
-        if (pass == NULL){
-            printf("ERRO CRÍTICO!\n");
-            free(pass);
-            exit(1);
-        }
-        printf("INSIRA UMA SENHA MESTRA (max. 50 car.)\n");
-        if (fgets(pass, P, stdin) != NULL) {
-            pass[strcspn(pass, "\n")] = '\0';
-        }
-        //Adicionar lógica para o hash de pass ser gravado no arquivo aqui
-        free(pass);
-    }
-    //adicionar lógica para validar o csv aqui
-    fclose(file);
-}
-
 char *criptografar(char* frase){
     int i = 0;
     char letra = 'a';
@@ -141,6 +117,46 @@ char *descriptografar(char* frase){
         i++;
     }
     return Ffrase;
+}
+
+void ValidarArq(char *arquivo){
+    int CSV = 100;
+    char csv[CSV];
+    FILE *file = fopen(arquivo, "r+");
+    if (file == NULL) {
+        printf("ERRO CRITICO!\n");
+        exit(1);
+    }
+    if (strcmp(arquivo, "pass.txt") == 0){
+        char *pass = malloc(sizeof(char)*P);
+        if (pass == NULL){
+            printf("ERRO CRÍTICO!\n");
+            free(pass);
+            exit(1);
+        }
+        printf("INSIRA UMA SENHA MESTRA (max. 50 car.)\n");
+        if (fgets(pass, P, stdin) != NULL) {
+            pass[strcspn(pass, "\n")] = '\0';
+        }
+        pass = criptografar(pass);
+        fprintf(file, "%s", pass);
+        free(pass);
+    }
+    else if (strcmp(arquivo, "pass.csv") == 0){
+        if(fgets(csv, CSV, file) == NULL) fprintf(file, "origem,username,email,senha");
+        else{
+            char *coluna = strtok(csv, ",");
+            for (int i = 0; i < L; i++){
+                if (strcmp(coluna, lista[i]) != 0){
+                    printf("ERRO CRÍTICO, CORRUPCAO DE ARQUIVO\n");
+                    fclose(file);
+                    exit(1);   
+                }
+                coluna = strtok(NULL, ",");
+            }
+        }
+    }
+    fclose(file);
 }
 
 void adicionar_senha(char *arquivo){
