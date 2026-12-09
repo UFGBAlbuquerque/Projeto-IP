@@ -89,34 +89,40 @@ int ArqValid(char *arquivo){
 }
 
 char *criptografar(char* frase){
+    int i = 0;
+    char letra = 'a';
     size_t len = strlen(frase);
-    char *Ffrase = malloc(len + 1);
-    for (size_t i = 0; i < len; i++){
-        char letra = frase[i];
-        if (letra >= 'A' && letra <= 'Z') {
-            letra = 'A' + (letra - 'A' + 20) % 26;
-        } else if (letra >= 'a' && letra <= 'z') {
-            letra = 'a' + (letra - 'a' + 20) % 26;
+    char *Ffrase = malloc(len+1);
+    while (letra != '\0' && i < len){
+        letra = frase[i];
+        if (letra != '\n' && letra != '\0'){
+            for (int y = 0; y < 20; y++){
+                letra++;
+                if (letra > 126) letra = 20;
+            }
         }
         Ffrase[i] = letra;
+        i++;
     }
-    Ffrase[len] = '\0';
     return Ffrase;
 }
 
 char *descriptografar(char* frase){
+    int i = 0;
+    char letra = 'a';
     size_t len = strlen(frase);
-    char *Ffrase = malloc(len + 1);
-    for (size_t i = 0; i < len; i++){
-        char letra = frase[i];
-        if (letra >= 'A' && letra <= 'Z') {
-            letra = 'A' + (letra - 'A' - 20 + 26) % 26;
-        } else if (letra >= 'a' && letra <= 'z') {
-            letra = 'a' + (letra - 'a' - 20 + 26) % 26;
+    char *Ffrase = malloc(len+1);
+    while (letra != '\0' && i < len){
+        letra = frase[i];
+        if (letra != '\n' && letra != '\0'){
+            for (int y = 0; y < 20; y++){
+                letra--;
+                if (letra < 20) letra = 126;
+            }
         }
         Ffrase[i] = letra;
+        i++;
     }
-    Ffrase[len] = '\0';
     return Ffrase;
 }
 
