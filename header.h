@@ -96,6 +96,7 @@ char *criptografar(char* frase){
         Ffrase[i] = letra;
         i++;
     }
+    Ffrase[i] = '\0';
     return Ffrase;
 }
 
@@ -116,6 +117,7 @@ char *descriptografar(char* frase){
         Ffrase[i] = letra;
         i++;
     }
+    Ffrase[i] = '\0';
     return Ffrase;
 }
 
@@ -201,4 +203,33 @@ void adicionar_senha(char *arquivo){
     free(senha_cripto);
     
     
+}
+
+void listar_senha(const char* file_name) {
+    FILE *arq = fopen(file_name, "rt");
+    if (arq == NULL) {
+        printf("Erro ao abrir o arquivo pass.csv!\n");
+        exit(1);
+    }
+    char origem_cript[101];
+    char username_cript[101];
+    char email_cript[101];
+    char senha_cript[101];
+    while (fscanf(arq, " %100[^,],%100[^,],%100[^,],%100[^\n]",
+                  origem_cript, username_cript, email_cript, senha_cript) == 4) {
+        char *origem = descriptografar(origem_cript);
+        char *username = descriptografar(username_cript);
+        char *email = descriptografar(email_cript);
+        char *senha = descriptografar(senha_cript);
+
+        printf("-----------------------------\n");
+        printf("Origem: %s\nUsername: %s\nEmail: %s\nSenha: %s\n",
+               origem, username, email, senha);
+
+        free(origem);
+        free(username);
+        free(email);
+        free(senha);
+    }
+    fclose(arq);
 }
