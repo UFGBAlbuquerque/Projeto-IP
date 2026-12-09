@@ -204,6 +204,14 @@ void adicionar_senha(char *arquivo){
     
     
 }
+// funcao auxiliar para remover espacos em branco no final da string
+void remover_espacos_direita(char *str) {
+    int i = strlen(str) - 1;
+    while (i >= 0 && str[i] == ' ') {
+        str[i] = '\0';
+        i--;
+    }
+}
 
 void listar_senha(const char* file_name) {
     FILE *arq = fopen(file_name, "rt");
@@ -215,8 +223,16 @@ void listar_senha(const char* file_name) {
     char username_cript[101];
     char email_cript[101];
     char senha_cript[101];
+
     while (fscanf(arq, " %100[^,],%100[^,],%100[^,],%100[^\n]",
                   origem_cript, username_cript, email_cript, senha_cript) == 4) {
+        
+        // Remove o preenchimento de espaços
+        remover_espacos_direita(origem_cript);
+        remover_espacos_direita(username_cript);
+        remover_espacos_direita(email_cript);
+        remover_espacos_direita(senha_cript);
+
         char *origem = descriptografar(origem_cript);
         char *username = descriptografar(username_cript);
         char *email = descriptografar(email_cript);
@@ -231,5 +247,7 @@ void listar_senha(const char* file_name) {
         free(email);
         free(senha);
     }
+    fclose(arq);
+}
     fclose(arq);
 }
