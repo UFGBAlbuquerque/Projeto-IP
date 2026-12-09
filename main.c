@@ -13,7 +13,7 @@ int main(){
         scanf("%d", &operacao);
         switch (operacao){
         case 1:
-            //Chama função de listar todas as senhas
+            listar_senha("pass.csv");
             break;
         case 2:
             //Chama função de deletar uma dada senha
