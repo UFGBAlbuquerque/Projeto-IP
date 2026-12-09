@@ -159,25 +159,25 @@ void adicionar_senha(char *arquivo){
     printf("digite as seguintes informacoes da nova senha:\n");
 
     printf("origem:");
-    scanf("%s", origem);
+    scanf(" %[^\n]", origem);
     char *origem_cript = criptografar(origem);
     fprintf(file, "%-100s," ,origem_cript);
 
 
     printf("\nusername:");
-    scanf("%s", username);
+    scanf(" %[^\n]", username);
     char *username_cript = criptografar(username);
     fprintf(file, "%-100s," ,username_cript);
 
     printf("\nemail:");
-    scanf("%s", email);
+    scanf(" %[^\n]", email);
     char *email_cript = criptografar(email);
     fprintf(file, "%-100s," ,email_cript);
 
     printf("\nsenha:");
-    scanf("%s", senha);
+    scanf(" %[^\n]", senha);
     char *senha_cripto=criptografar(senha);
-    fprintf(file, "%-100s\n\n\n" ,senha_cripto);
+    fprintf(file, "%-100s\n" ,senha_cripto);
 
     free(origem_cript);
     free(username_cript);
