@@ -142,3 +142,47 @@ char *descriptografar(char* frase){
     }
     return Ffrase;
 }
+
+void adicionar_senha(char *arquivo){
+    char origem[100];
+    char username[100];
+    char email[100];
+    char senha[100];
+
+    FILE *file = fopen(arquivo, "a");
+
+    if (file == NULL) {
+        printf("ERRO CRITICO!\n");
+        exit(1);
+    }
+
+    printf("digite as seguintes informacoes da nova senha:\n");
+
+    printf("origem:");
+    scanf("%s", origem);
+    char *origem_cript = criptografar(origem);
+    fprintf(file, "%-100s," ,origem_cript);
+
+
+    printf("\nusername:");
+    scanf("%s", username);
+    char *username_cript = criptografar(username);
+    fprintf(file, "%-100s," ,username_cript);
+
+    printf("\nemail:");
+    scanf("%s", email);
+    char *email_cript = criptografar(email);
+    fprintf(file, "%-100s," ,email_cript);
+
+    printf("\nsenha:");
+    scanf("%s", senha);
+    char *senha_cripto=criptografar(senha);
+    fprintf(file, "%-100s\n\n\n" ,senha_cripto);
+
+    free(origem_cript);
+    free(username_cript);
+    free(email_cript);
+    free(senha_cripto);
+    
+    
+}
