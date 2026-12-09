@@ -1,27 +1,40 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
 
-// define a qtd de colunas no arquivo csv e os nomes de tais colunas em ordem
 #define L 4
+#define TAM 101
 const char *lista[] = {"origem", "username", "email", "senha"};
 
-//define o tamanho máximo da senha mestra
 #define P 52
 
-// verifica se um dado arquivo existe, se sim retorna 0, se não retorna 1
+void limpar_tela() {
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+}
+
+void pausar() {
+    printf("\nPressione ENTER para continuar...");
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+    getchar();
+}
+
 int ArqExist(char *arquivo){
-    printf("...verificando existência de arquivos essênciais...\n");
+    printf("...verificando existência de arquivos essenciais...\n");
     if (access(arquivo, F_OK) == 0) return 0;
     else {
-        printf("ARQUIVO ESSÊNCIAL NÃO ENCONTRADO!\n");
+        printf("ARQUIVO ESSENCIAL NÃO ENCONTRADO!\n");
         return 1;
     }
 }
 
-// Cria um arquivo de determinado nome
 int CriaArq(char *arquivo){
-    printf("...criando arquivos essênciais...\n");
+    printf("...criando arquivos essenciais...\n");
     FILE *file = fopen(arquivo, "w");
     if (file == NULL) {
         printf("ERRO CRITICO!\n");
@@ -31,13 +44,9 @@ int CriaArq(char *arquivo){
     return 0;
 }
 
-// valida o status do arquivo da senha mestra e do csv
 int ArqValid(char *arquivo){
-    printf("...validando integridade de arquivos essênciais...\n");
+    printf("...validando integridade de arquivos essenciais...\n");
     FILE *file = fopen(arquivo, "r");
-    //Strings onde armazenar as informações lidas dos arquivos a serem validados
-    //Valor da string de pass representa a quantia de caracteres que um input pode ter.
-    //Valor de CSV foi provisóriamente setado para 1000, mas idealmente teria a qtd exata de caracteres encontrados na primeira linha do csv
     char pass[P];
     int CSV = 1000;
     char csv[CSV];
@@ -46,9 +55,8 @@ int ArqValid(char *arquivo){
         printf("ERRO CRITICO!\n");
         return 1;
     }
-    //Se o arquivo a ser validado for o da senha mestra, somente checa se há alguma coisa nele.
     if (strcmp(arquivo, "pass.txt") == 0){
-        if(fgets(pass, P-2, file) == NULL){
+        if(fgets(pass, P, file) == NULL){
             fclose(file);
             return 1;
         }
@@ -57,21 +65,22 @@ int ArqValid(char *arquivo){
             return 0;
         }
     }
-    //Se o arquivo a ser validado for o csv, checa se os campos da primeira linha foram inseridos corretamente
     else if (strcmp(arquivo, "pass.csv") == 0){
         if(fgets(csv, CSV, file) == NULL){
             fclose(file);
             return 1;
         }
-        char *coluna = strtok(csv, ",");
+        char *coluna = strtok(csv, ",\r\n");
         for (int i = 0; i < L; i++){
-            if (strcmp(coluna, lista[i]) != 0) return 1;
-            coluna = strtok(NULL, ",");
+            if (coluna == NULL || strcmp(coluna, lista[i]) != 0) {
+                fclose(file);
+                return 1;
+            }
+            coluna = strtok(NULL, ",\r\n");
         }
         fclose(file);
         return 0;
     }
-    //Se o arquivo que foi aberto não corresponde aos dois arquivos que o programa trabalha...
     else {
         printf("ERRO CRITICO!\n");
         fclose(file);
@@ -80,44 +89,34 @@ int ArqValid(char *arquivo){
 }
 
 char *criptografar(char* frase){
-    int i = 0;
-    char letra = 'a';
     size_t len = strlen(frase);
-    char *Ffrase = malloc(len+1);
-    while (letra != '\0' && i < len){
-        letra = frase[i];
-        if (letra != '\n' && letra != '\0'){
-            for (int y = 0; y < 20; y++){
-                letra++;
-                if (letra >= 91 && letra < 96) letra = 41;
-                if (letra >= 123) letra = 97;
-            }
+    char *Ffrase = malloc(len + 1);
+    for (size_t i = 0; i < len; i++){
+        char letra = frase[i];
+        if (letra >= 'A' && letra <= 'Z') {
+            letra = 'A' + (letra - 'A' + 20) % 26;
+        } else if (letra >= 'a' && letra <= 'z') {
+            letra = 'a' + (letra - 'a' + 20) % 26;
         }
         Ffrase[i] = letra;
-        i++;
     }
-    Ffrase[i] = '\0';
+    Ffrase[len] = '\0';
     return Ffrase;
 }
 
 char *descriptografar(char* frase){
-    int i = 0;
-    char letra = 'a';
     size_t len = strlen(frase);
-    char *Ffrase = malloc(len+1);
-    while (letra != '\0' && i < len){
-        letra = frase[i];
-        if (letra != '\n' && letra != '\0'){
-            for (int y = 0; y < 20; y++){
-                letra--;
-                if (letra <= 40) letra = 90;
-                if (letra <= 96 && letra > 90) letra = 122;
-            }
+    char *Ffrase = malloc(len + 1);
+    for (size_t i = 0; i < len; i++){
+        char letra = frase[i];
+        if (letra >= 'A' && letra <= 'Z') {
+            letra = 'A' + (letra - 'A' - 20 + 26) % 26;
+        } else if (letra >= 'a' && letra <= 'z') {
+            letra = 'a' + (letra - 'a' - 20 + 26) % 26;
         }
         Ffrase[i] = letra;
-        i++;
     }
-    Ffrase[i] = '\0';
+    Ffrase[len] = '\0';
     return Ffrase;
 }
 
@@ -133,28 +132,28 @@ void ValidarArq(char *arquivo){
         char *pass = malloc(sizeof(char)*P);
         if (pass == NULL){
             printf("ERRO CRÍTICO!\n");
-            free(pass);
             exit(1);
         }
-        printf("INSIRA UMA SENHA MESTRA (max. 50 car.)\n");
+        printf("INSIRA UMA SENHA MESTRA (max. 50 car.): ");
         if (fgets(pass, P, stdin) != NULL) {
             pass[strcspn(pass, "\n")] = '\0';
         }
-        pass = criptografar(pass);
-        fprintf(file, "%s", pass);
+        char *pass_cript = criptografar(pass);
+        fprintf(file, "%s", pass_cript);
+        free(pass_cript);
         free(pass);
     }
     else if (strcmp(arquivo, "pass.csv") == 0){
-        if(fgets(csv, CSV, file) == NULL) fprintf(file, "origem,username,email,senha");
+        if(fgets(csv, CSV, file) == NULL) fprintf(file, "origem,username,email,senha\n");
         else{
-            char *coluna = strtok(csv, ",");
+            char *coluna = strtok(csv, ",\r\n");
             for (int i = 0; i < L; i++){
-                if (strcmp(coluna, lista[i]) != 0){
+                if (coluna == NULL || strcmp(coluna, lista[i]) != 0){
                     printf("ERRO CRÍTICO, CORRUPCAO DE ARQUIVO\n");
                     fclose(file);
                     exit(1);   
                 }
-                coluna = strtok(NULL, ",");
+                coluna = strtok(NULL, ",\r\n");
             }
         }
     }
@@ -174,36 +173,37 @@ void adicionar_senha(char *arquivo){
         exit(1);
     }
 
-    printf("digite as seguintes informacoes da nova senha:\n");
+    printf("Digite as seguintes informacoes da nova senha:\n\n");
 
-    printf("origem:");
-    scanf(" %[^\n]", origem);
+    printf("Origem: ");
+    scanf(" %99[^\n]", origem);
     char *origem_cript = criptografar(origem);
-    fprintf(file, "%-100s," ,origem_cript);
+    fprintf(file, "%-100s,", origem_cript);
 
-
-    printf("\nusername:");
-    scanf(" %[^\n]", username);
+    printf("Username: ");
+    scanf(" %99[^\n]", username);
     char *username_cript = criptografar(username);
-    fprintf(file, "%-100s," ,username_cript);
+    fprintf(file, "%-100s,", username_cript);
 
-    printf("\nemail:");
-    scanf(" %[^\n]", email);
+    printf("Email: ");
+    scanf(" %99[^\n]", email);
     char *email_cript = criptografar(email);
-    fprintf(file, "%-100s," ,email_cript);
+    fprintf(file, "%-100s,", email_cript);
 
-    printf("\nsenha:");
-    scanf(" %[^\n]", senha);
-    char *senha_cripto=criptografar(senha);
-    fprintf(file, "%-100s\n" ,senha_cripto);
+    printf("Senha: ");
+    scanf(" %99[^\n]", senha);
+    char *senha_cripto = criptografar(senha);
+    fprintf(file, "%-100s\n", senha_cripto);
 
     free(origem_cript);
     free(username_cript);
     free(email_cript);
     free(senha_cripto);
-    
-    
+    fclose(file);
+
+    printf("\nSenha adicionada com sucesso!\n");
 }
+
 void remover_espacos_direita(char *str) {
     int i = strlen(str) - 1;
     while (i >= 0 && str[i] == ' ') {
@@ -213,29 +213,39 @@ void remover_espacos_direita(char *str) {
 }
 
 void listar_senha(const char* file_name) {
-    FILE *arq = fopen(file_name, "rt");
+    FILE *arq;
+    char linha[512];
+    char cript[4][TAM];
+    char *origem, *username, *email, *senha;
+    int encontrou = 0;
+    int i;
+
+    arq = fopen(file_name, "r");
     if (arq == NULL) {
-        printf("Erro ao abrir o arquivo pass.csv!\n");
-        exit(1);
+        printf("Nenhuma senha cadastrada ainda.\n");
+        return;
     }
-    char origem_cript[101];
-    char username_cript[101];
-    char email_cript[101];
-    char senha_cript[101];
 
-    while (fscanf(arq, " %100[^,],%100[^,],%100[^,],%100[^\n]",
-                  origem_cript, username_cript, email_cript, senha_cript) == 4) {
-        
-        // Remove o preenchimento de espaços
-        remover_espacos_direita(origem_cript);
-        remover_espacos_direita(username_cript);
-        remover_espacos_direita(email_cript);
-        remover_espacos_direita(senha_cript);
+    /* Cada campo é gravado com largura fixa (100 caracteres + vírgula),
+       então os campos são lidos pela posição e não pelas vírgulas.
+       Assim, vírgulas digitadas dentro de um campo não quebram a leitura,
+       e o cabeçalho "origem,username,email,senha" é ignorado (é curto demais). */
+    while (fgets(linha, sizeof(linha), arq) != NULL) {
+        linha[strcspn(linha, "\r\n")] = '\0';
 
-        char *origem = descriptografar(origem_cript);
-        char *username = descriptografar(username_cript);
-        char *email = descriptografar(email_cript);
-        char *senha = descriptografar(senha_cript);
+        if (strlen(linha) < 4 * TAM - 1) continue;
+        if (linha[TAM - 1] != ',' || linha[2 * TAM - 1] != ',' || linha[3 * TAM - 1] != ',') continue;
+
+        for (i = 0; i < 4; i++) {
+            memcpy(cript[i], linha + i * TAM, TAM - 1);
+            cript[i][TAM - 1] = '\0';
+            remover_espacos_direita(cript[i]);
+        }
+
+        origem   = descriptografar(cript[0]);
+        username = descriptografar(cript[1]);
+        email    = descriptografar(cript[2]);
+        senha    = descriptografar(cript[3]);
 
         printf("-----------------------------\n");
         printf("Origem: %s\nUsername: %s\nEmail: %s\nSenha: %s\n",
@@ -245,6 +255,74 @@ void listar_senha(const char* file_name) {
         free(username);
         free(email);
         free(senha);
+        encontrou = 1;
     }
+
+    if (!encontrou) {
+        printf("Nenhuma senha cadastrada ainda.\n");
+    }
+
     fclose(arq);
+}
+
+void change_pwd(const char *arquivo){
+    FILE *file = fopen(arquivo, "r+");
+
+    if (file == NULL) {
+        printf("Erro ao abrir o arquivo.\n");
+        return;
+    }
+
+    char origem[100], origem_lida[101];
+    char nova_senha[100], buffer[512];
+    int achou = 0;
+    long pos = 0;
+
+    printf("Digite a origem da senha que deseja alterar: ");
+    scanf(" %99[^\n]", origem);
+
+    char *origem_cript = criptografar(origem);
+
+    while (1) {
+        pos = ftell(file);
+        if (fgets(buffer, sizeof(buffer), file) == NULL) break;
+
+        if (sscanf(buffer, "%100[^,]", origem_lida) == 1) {
+            remover_espacos_direita(origem_lida);
+
+            if (strcmp(origem_lida, origem_cript) == 0) {
+                achou = 1;
+                break;
+            }
+        }
+    }
+
+    free(origem_cript);
+
+    if (achou == 0) {
+        printf("Origem nao encontrada.\n");
+        fclose(file);
+        return;
+    }
+
+    printf("Digite a nova senha: ");
+    scanf(" %99[^\n]", nova_senha);
+
+    do {
+        printf("Digite a nova senha novamente: ");
+        scanf(" %511[^\n]", buffer);
+
+        if (strcmp(nova_senha, buffer) != 0) {
+            printf("As senhas nao sao identicas.\n");
+        }
+    } while (strcmp(nova_senha, buffer) != 0);
+
+    fseek(file, pos + TAM*3, SEEK_SET);
+
+    char *senha_cripto = criptografar(nova_senha);
+    fprintf(file, "%-100s", senha_cripto);
+
+    free(senha_cripto);
+    fclose(file);
+    printf("\nSenha alterada com sucesso!\n");
 }
