@@ -249,5 +249,3 @@ void listar_senha(const char* file_name) {
     }
     fclose(arq);
 }
-    fclose(arq);
-}
