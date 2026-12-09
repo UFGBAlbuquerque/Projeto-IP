@@ -19,7 +19,7 @@ int main(){
             //Chama função de deletar uma dada senha
             break;
         case 3:
-            //Chama função de adicionar uma senha
+            adicionar_senha("pass.csv");
             break;
         case 4:
             //Chama função de alterar uma senha
