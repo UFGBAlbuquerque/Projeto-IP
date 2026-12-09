@@ -40,5 +40,22 @@ void inicializa(){
         if(CriaArq("pass.csv") == 1) exit(1);
     }
     if (ArqValid("pass.csv") == 1) ValidarArq("pass.csv");
-    //adicionar lógica para fazer o usuário inserir a senha mestra dele e prosseguir com o programa aqui
+    printf("Insira sua senha mestra para entrar!\n");
+    char *pass = malloc(sizeof(char)*P);
+    char *pass2 = malloc(sizeof(char)*P);
+    if (fgets(pass, P, stdin) != NULL) {
+        pass[strcspn(pass, "\n")] = '\0';
+    }
+    FILE *file = fopen("pass.txt", "r+");
+    fgets(pass2, P-2, file);
+    if (strcmp(pass, descriptografar(pass2)) != 0){
+        printf("SENHA INCORRETA!\n");
+        free(pass);
+        free(pass2);
+        fclose(file);
+        exit(1);
+    }
+    free(pass);
+    free(pass2);
+    fclose(file);
 }
