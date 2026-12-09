@@ -100,5 +100,45 @@ void ValidarArq(char *arquivo){
         free(pass);
     }
     //adicionar lógica para validar o csv aqui
-    fclose(arquivo);
+    fclose(file);
+}
+
+char *criptografar(char* frase){
+    int i = 0;
+    char letra = 'a';
+    size_t len = strlen(frase);
+    char *Ffrase = malloc(len+1);
+    while (letra != '\0' && i < len){
+        letra = frase[i];
+        if (letra != '\n' && letra != '\0'){
+            for (int y = 0; y < 20; y++){
+                letra++;
+                if (letra >= 91 && letra < 96) letra = 41;
+                if (letra >= 123) letra = 97;
+            }
+        }
+        Ffrase[i] = letra;
+        i++;
+    }
+    return Ffrase;
+}
+
+char *descriptografar(char* frase){
+    int i = 0;
+    char letra = 'a';
+    size_t len = strlen(frase);
+    char *Ffrase = malloc(len+1);
+    while (letra != '\0' && i < len){
+        letra = frase[i];
+        if (letra != '\n' && letra != '\0'){
+            for (int y = 0; y < 20; y++){
+                letra--;
+                if (letra <= 40) letra = 90;
+                if (letra <= 96 && letra > 90) letra = 122;
+            }
+        }
+        Ffrase[i] = letra;
+        i++;
+    }
+    return Ffrase;
 }
