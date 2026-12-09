@@ -207,7 +207,7 @@ void adicionar_senha(char *arquivo){
 // funcao auxiliar para remover espacos em branco no final da string
 void remover_espacos_direita(char *str) {
     int i = strlen(str) - 1;
-    while (i >= 0 && str[i] == ' ') {
+    while (i >= 0 && (str[i] == ' ' || str[i] == '\r' || str[i] == '\n')) {
         str[i] = '\0';
         i--;
     }
