@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "header.h"
+#include "deletar.h"
 
 // void inicializa();
 
@@ -25,7 +26,7 @@ int main(){
             pausar();
             break;
         case 2:
-            printf("Funcao ainda nao implementada.\n");
+            deletar_senha("pass.csv");
             pausar();
             break;
         case 3:

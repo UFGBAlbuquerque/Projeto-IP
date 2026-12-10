@@ -104,6 +104,7 @@ char *criptografar(char* frase){
         Ffrase[i] = letra;
         i++;
     }
+    Ffrase[len] = '\0';
     return Ffrase;
 }
 
@@ -123,6 +124,7 @@ char *descriptografar(char* frase){
         Ffrase[i] = letra;
         i++;
     }
+    Ffrase[len] = '\0';
     return Ffrase;
 }
 
