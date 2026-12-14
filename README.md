@@ -96,3 +96,5 @@ Para exigir uma senha mestra antes de acessar o menu principal:
 Na primeira execução, o sistema criará automaticamente os arquivos `pass.txt` (para armazenar a senha mestra criptografada) e `pass.csv` (com o cabeçalho `origem,username,email,senha`).
 
 ---
+Link do projeto no youtube:
+https://youtu.be/HTAZnU27gSo
